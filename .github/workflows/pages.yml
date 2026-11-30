@@ -15,8 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment: github-pages
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -27,6 +26,26 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+  # Separate job + short wait: deploy-pages can list artifacts before a
+  # just-finalized upload is visible (actions/deploy-pages#451, Nov 2026).
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for the artifact listing
+        run: sleep 10
       - name: Deploy to Pages
+        id: first
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Retry deploy once
+        if: steps.first.outcome == 'failure'
+        run: sleep 30
+      - name: Deploy to Pages (retry)
         id: deployment
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v5
