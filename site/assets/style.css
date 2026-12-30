@@ -39,7 +39,7 @@ body {
   text-rendering: optimizeLegibility;
   overflow-wrap: anywhere;
 }
-img { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; height: auto; }
 a { color: var(--accent-strong); text-underline-offset: .18em; }
 a:hover { text-decoration-thickness: .14em; }
 a:focus-visible, summary:focus-visible {
@@ -136,3 +136,8 @@ code { padding: .12em .35em; border-radius: .35em; background: var(--surface-str
   .app-icon { width: 72px; height: 72px; }
   .app-hero h1 { font-size: clamp(2.15rem, 11vw, 3.2rem); }
 }
+
+/* Store picture galleries: one row of N on wide screens (N = --n on the element), 3 per row on tablets, 2 on phones. */
+.screens.store { grid-template-columns: repeat(var(--n, 4), 1fr); }
+@media (max-width: 800px) { .screens.store { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .screens.store { grid-template-columns: repeat(2, 1fr); } }
